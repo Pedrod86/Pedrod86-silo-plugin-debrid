@@ -7,11 +7,13 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 )
 
 // fake serves canned JSON by "METHOD path" and records requests.
 type fake struct {
+	mu     sync.Mutex
 	t      *testing.T
 	routes map[string]string
 	seen   []*http.Request
@@ -22,8 +24,10 @@ func newFake(t *testing.T, routes map[string]string) (*fake, *httptest.Server) {
 	f := &fake{t: t, routes: routes}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		b, _ := io.ReadAll(r.Body)
+		f.mu.Lock()
 		f.seen = append(f.seen, r)
 		f.bodies = append(f.bodies, string(b))
+		f.mu.Unlock()
 		body, ok := routes[r.Method+" "+r.URL.Path]
 		if !ok {
 			w.WriteHeader(404)
