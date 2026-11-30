@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Debrid</title>
+<style>
+:root{--bg:#070912;--panel:rgba(22,26,48,.72);--panel2:rgba(34,40,72,.7);--line:rgba(150,140,255,.16);--tx:#ecedf8;--mut:#9aa0c0;--acc:#7c5cff;--acc2:#a993ff;--ok:#3ddc97;--warn:#ffb547;--bad:#ff5a6e;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1100px 560px at 0% -10%,#2a1d6e 0,transparent 60%),radial-gradient(900px 520px at 110% 0%,#0f3d55 0,transparent 55%),var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc2)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 70px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:24px;margin:0;display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#7c5cff,#22c1ee);display:grid;place-items:center;font-size:18px;box-shadow:0 6px 22px rgba(124,92,255,.45)}
+.spacer{flex:1}
+a.btn{text-decoration:none;display:inline-block}
+.btn{border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--panel2)}
+.btn.pri{background:linear-gradient(135deg,#7c5cff,#5b3df5);border-color:transparent;color:#fff}
+.btn.sm{padding:5px 11px;font-size:13px}
+.btn.icon{padding:6px 10px}
+.btn.danger:hover{background:rgba(255,90,110,.18);border-color:rgba(255,90,110,.5)}
+.btn[disabled]{opacity:.5;cursor:default}
+.accounts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:14px}
+.acct{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:11px 13px;cursor:pointer;transition:border-color .15s}
+.acct[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.acct b{display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+.acct small{color:var(--mut);display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}
+.search{flex:1;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;outline:none}
+.search:focus{border-color:var(--acc)}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:999px;cursor:pointer;color:var(--mut);font-weight:600;font-size:13px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--panel2);color:var(--tx)}
+label.tog{display:flex;align-items:center;gap:7px;color:var(--mut);font-size:13px;cursor:pointer;user-select:none}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 13px;cursor:pointer}
+.row:hover{background:rgba(255,255,255,.025)}
+.ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--panel2);flex:none;font-size:17px}
+.meta{flex:1;min-width:0}
+.name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{color:var(--mut);font-size:13px;display:flex;gap:10px;flex-wrap:wrap;margin-top:1px}
+.badge{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:rgba(124,92,255,.2);color:var(--acc2)}
+.badge.ready{background:rgba(61,220,151,.14);color:var(--ok)}
+.badge.downloading,.badge.queued{background:rgba(255,181,71,.14);color:var(--warn)}
+.badge.error{background:rgba(255,90,110,.15);color:var(--bad)}
+.prog{height:4px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;margin-top:6px;max-width:360px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#7c5cff,#22c1ee)}
+.acts{display:flex;gap:6px;flex:none}
+.files{border-top:1px solid var(--line);padding:6px 8px 8px}
+.file{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:10px}
+.file:hover{background:rgba(255,255,255,.035)}
+.file .fn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .fn small{color:var(--mut);margin-left:8px}
+.file .dir{color:var(--mut);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis}
+.empty,.note{color:var(--mut);text-align:center;padding:40px 16px}
+.note{padding:12px;text-align:left;font-size:14px}
+.err{color:var(--bad);background:rgba(255,90,110,.08);border:1px solid rgba(255,90,110,.25);border-radius:12px;padding:9px 12px;margin:0 0 10px;font-size:14px}
+.setup{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;max-width:640px;margin:30px auto}
+.setup h2{margin-top:0}
+.modal{position:fixed;inset:0;background:rgba(3,4,10,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal.on{display:flex}
+.sheet{background:#121528;border:1px solid var(--line);border-radius:18px;width:min(980px,100%);max-height:94vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.sheet.small{width:min(560px,100%)}
+.sheet header{padding:14px 16px;margin:0;border-bottom:1px solid var(--line)}
+.sheet h3{margin:0;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet .body{padding:14px 16px}
+video{width:100%;aspect-ratio:16/9;max-height:70vh;background:#000;display:block}
+.player-tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;align-items:center}
+.player-tools .hint{color:var(--mut);font-size:13px;flex-basis:100%}
+textarea,select.inp{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;resize:vertical;color-scheme:dark}
+textarea:focus,select.inp:focus{border-color:var(--acc)}
+.field{margin-bottom:12px}.field label{display:block;font-size:13px;color:var(--mut);margin-bottom:5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;background:#1d2140;border:1px solid var(--line);padding:10px 16px;border-radius:12px;transition:.2s;z-index:60;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:640px){.acts .hide-sm{display:none}.row{gap:9px}.ico{width:32px;height:32px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="logo">⚡</span>Debrid</h1>
+    <span class="spacer"></span>
+    <button class="btn" id="refresh" title="Refresh">↻ Refresh</button>
+    <button class="btn pri" id="addBtn" hidden>＋ Add magnet</button>
+  </header>
+
+  <div class="accounts" id="accounts"></div>
+  <div id="main">
+    <div class="bar">
+      <input class="search" id="q" type="search" placeholder="Search your downloads…" autocomplete="off">
+      <div class="seg" id="filter">
+        <button data-f="all" aria-pressed="true">All</button>
+        <button data-f="ready" aria-pressed="false">Ready</button>
+        <button data-f="active" aria-pressed="false">Downloading</button>
+        <button data-f="error" aria-pressed="false">Failed</button>
+      </div>
+      <label class="tog"><input type="checkbox" id="videosOnly"> Videos only</label>
+    </div>
+    <div id="errors"></div>
+    <div class="list" id="list"><div class="empty"><span class="spin"></span> Loading…</div></div>
+  </div>
+</div>
+
+<div class="modal" id="playerModal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <header><h3 id="pTitle">Playing</h3><button class="btn icon" data-close>✕</button></header>
+    <video id="video" controls playsinline preload="metadata"></video>
+    <div class="player-tools">
+      <div class="seg" id="srcSeg" hidden>
+        <button data-src="browser" aria-pressed="true">Browser-friendly</button>
+        <button data-src="original" aria-pressed="false">Original quality</button>
+      </div>
+      <button class="btn sm" id="pVlc">▶ VLC</button>
+      <button class="btn sm" id="pInfuse">▶ Infuse</button>
+      <button class="btn sm" id="pCopy">⧉ Copy link</button>
+      <a class="btn sm" id="pDl" href="#" target="_blank" rel="noopener noreferrer">⬇ Download</a>
+      <span class="hint" id="pHint"></span>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="addModal" role="dialog" aria-modal="true">
+  <div class="sheet small">
+    <header><h3>Add to debrid</h3><button class="btn icon" data-close>✕</button></header>
+    <div class="body">
+      <div class="field"><label for="addSvc">Service</label><select class="inp" id="addSvc"></select></div>
+      <div class="field"><label for="addSrc">Magnet link, torrent hash or link</label><textarea id="addSrc" rows="4" placeholder="magnet:?xt=urn:btih:…"></textarea></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn pri" id="addGo">Add</button></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  var m = location.pathname.match(/^(.*\/debrid)(\/.*)?$/);
+  var BASE = m ? m[1] : location.pathname.replace(/\/$/, "");
+  var PREFS = "debridHub.prefs";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var httpURL = function (u) { return /^https?:\/\//i.test(u || "") ? u : ""; };
+
+  var st = { accounts: [], names: {}, canManage: false, service: "", filter: "all", q: "", videosOnly: false, results: [], open: {}, files: {} };
+  var timer = null;
+
+  function prefs() { try { return JSON.parse(localStorage.getItem(PREFS) || "{}") || {}; } catch (e) { return {}; } }
+  function savePrefs() { try { localStorage.setItem(PREFS, JSON.stringify({ service: st.service, filter: st.filter, videosOnly: st.videosOnly })); } catch (e) {} }
+  function toast(t) { var el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove("on"); }, 2600); }
+
+  async function api(path, params, body) {
+    var q = params ? "?" + new URLSearchParams(params) : "";
+    var opts = { credentials: "same-origin" };
+    if (body) { opts.method = "POST"; opts.headers = { "Content-Type": "application/json", "X-Debrid-Hub": "1" }; opts.body = JSON.stringify(body); }
+    var r = await fetch(BASE + path + q, opts);
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+    return j;
+  }
+
+  function size(n) {
+    if (!n) return "";
+    var u = ["B", "KB", "MB", "GB", "TB"], i = 0;
+    while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+    return (i >= 3 ? n.toFixed(2) : n.toFixed(i ? 1 : 0)) + " " + u[i];
+  }
+  function ago(t) {
+    if (!t || t.indexOf("0001") === 0) return "";
+    var s = (Date.now() - new Date(t).getTime()) / 1000;
+    if (s < 60) return "just now";
+    if (s < 3600) return Math.floor(s / 60) + " min ago";
+    if (s < 86400) return Math.floor(s / 3600) + " h ago";
+    if (s < 86400 * 30) return Math.floor(s / 86400) + " d ago";
+    return new Date(t).toLocaleDateString();
+  }
+  function until(t) {
+    if (!t || t.indexOf("0001") === 0) return "";
+    var d = Math.ceil((new Date(t).getTime() - Date.now()) / 86400000);
+    return d > 0 ? d + " days left" : "expired";
+  }
+
+  // ---------- accounts ----------
+  function renderAccounts() {
+    var box = $("accounts");
+    if (!st.accounts.length) {
+      box.innerHTML = "";
+      $("main").innerHTML = '<div class="setup"><h2>Connect your debrid accounts</h2>' +
+        '<p>Open <b>Admin → Plugins → Debrid Hub → Settings</b> and paste an API key for each service you use:</p><ul>' +
+        '<li><b>Real-Debrid</b>: real-debrid.com/apitoken</li><li><b>AllDebrid</b>: alldebrid.com/apikeys</li>' +
+        '<li><b>TorBox</b>: torbox.app/settings → API key</li><li><b>Premiumize</b>: premiumize.me/account</li>' +
+        '<li><b>Debrid-Link</b>: debrid-link.com/webapp/apikey</li><li><b>Offcloud</b>: offcloud.com/#/account</li></ul>' +
+        '<p>Then reload this page.</p></div>';
+      return false;
+    }
+    var html = '<div class="acct" data-svc="" aria-pressed="' + (st.service === "") + '"><b><span class="dot"></span>All services</b><small>' + st.accounts.length + " connected</small></div>";
+    st.accounts.forEach(function (a) {
+      var cls = a.error ? "bad" : (a.premium ? "" : "warn");
+      var sub = a.error ? a.error : [a.user, a.premium ? (until(a.expires) || "Premium") : "Not premium"].filter(Boolean).join(" · ");
+      html += '<div class="acct" data-svc="' + esc(a.service) + '" aria-pressed="' + (st.service === a.service) + '" title="' + esc(sub) + '"><b><span class="dot ' + cls + '"></span>' + esc(a.name) + "</b><small>" + esc(sub) + "</small></div>";
+    });
+    box.innerHTML = html;
+    return true;
+  }
+  $("accounts").addEventListener("click", function (e) {
+    var el = e.target.closest(".acct"); if (!el) return;
+    st.service = el.getAttribute("data-svc"); savePrefs(); renderAccounts(); render();
+  });
+
+  // ---------- list ----------
+  function allItems() {
+    var out = [];
+    st.results.forEach(function (r) { if (!st.service || r.service === st.service) out = out.concat(r.items); });
+    out.sort(function (a, b) { return new Date(b.added || 0) - new Date(a.added || 0); });
+    return out;
+  }
+  function visible(it) {
+    if (st.filter === "ready" && it.status !== "ready") return false;
+    if (st.filter === "active" && it.status !== "downloading" && it.status !== "queued") return false;
+    if (st.filter === "error" && it.status !== "error") return false;
+    if (st.videosOnly && it.videos === 0) return false;
+    if (st.q && it.name.toLowerCase().indexOf(st.q) < 0) return false;
+    return true;
+  }
+  var KIND_ICON = { torrent: "🧲", usenet: "📰", web: "🌐", cloud: "☁️" };
+  function key(it) { return it.service + "|" + it.id; }
+
+  function render() {
+    var errs = st.results.filter(function (r) { return r.error && (!st.service || r.service === st.service); });
+    $("errors").innerHTML = errs.map(function (r) { return '<div class="err">' + esc(r.name) + ": " + esc(r.error) + "</div>"; }).join("");
+    var items = allItems().filter(visible);
+    var list = $("list");
+    if (!items.length) {
+      list.innerHTML = '<div class="empty">' + (st.results.length ? "Nothing here." : '<span class="spin"></span> Loading…') + "</div>";
+      return;
+    }
+    list.innerHTML = items.slice(0, 400).map(function (it) {
+      var k = key(it), open = !!st.open[k];
+      var sub = ['<span class="badge ' + esc(it.status) + '">' + esc(it.status === "ready" ? "ready" : (it.detail || it.status)) + "</span>",
+        "<span>" + esc(st.names[it.service] || it.service) + "</span>", size(it.size) ? "<span>" + size(it.size) + "</span>" : "",
+        it.videos > 0 ? "<span>" + it.videos + " video" + (it.videos > 1 ? "s" : "") + "</span>" : "", ago(it.added) ? "<span>" + ago(it.added) + "</span>" : ""].join("");
+      var prog = it.status !== "ready" && it.status !== "error" ? '<div class="prog"><i style="width:' + Math.round(it.progress) + '%"></i></div>' : "";
+      var acts = "";
+      if (it.status === "ready") {
+        acts += '<button class="btn sm pri" data-act="playfirst" title="Play">▶ Play</button>';
+        acts += '<button class="btn sm hide-sm" data-act="m3u" title="M3U playlist for VLC, Kodi, Infuse">M3U</button>';
+      }
+      if (st.canManage) acts += '<button class="btn sm icon danger" data-act="del" title="Delete">🗑</button>';
+      return '<div class="item" data-k="' + esc(k) + '"><div class="row" data-act="toggle"><div class="ico">' + (KIND_ICON[it.kind] || "📦") + '</div><div class="meta"><div class="name" title="' + esc(it.name) + '">' + esc(it.name || "(unnamed)") +
+        '</div><div class="sub">' + sub + "</div>" + prog + '</div><div class="acts">' + acts + "</div></div>" + (open ? '<div class="files" id="f-' + esc(k) + '">' + filesHTML(it) + "</div>" : "") + "</div>";
+    }).join("") + (items.length > 400 ? '<div class="note">Showing the newest 400. Search to find older downloads.</div>' : "");
+  }
+
+  function filesHTML(it) {
+    var f = st.files[key(it)];
+    if (f === undefined) return '<div class="note"><span class="spin"></span> Loading files…</div>';
+    if (f.error) return '<div class="err">' + esc(f.error) + "</div>";
+    var files = f.files.filter(function (x) { return !st.videosOnly || x.video; });
+    if (!files.length) return '<div class="note">' + (it.status === "ready" ? (st.videosOnly && f.files.length ? "No video files. Untick Videos only to see the rest." : "No files.") : "Files appear once the download is ready.") + "</div>";
+    return files.map(function (x) {
+      var dir = x.path.indexOf("/") >= 0 ? x.path.slice(0, x.path.lastIndexOf("/")) : "";
+      return '<div class="file" data-file="' + esc(x.id) + '"><span>' + (x.video ? "🎬" : "📄") + '</span><div class="fn" title="' + esc(x.path) + '">' + esc(x.name) + "<small>" + size(x.size) + "</small>" + (dir ? '<span class="dir">' + esc(dir) + "</span>" : "") +
+        '</div><div class="acts">' + (x.video ? '<button class="btn sm pri" data-act="play">▶</button>' : "") +
+        '<button class="btn sm hide-sm" data-act="copy" title="Copy link">⧉</button><button class="btn sm" data-act="dl" title="Download">⬇</button></div></div>';
+    }).join("");
+  }
+
+  function find(k) { return allItems().filter(function (it) { return key(it) === k; })[0]; }
+
+  async function loadFiles(it) {
+    var k = key(it);
+    if (st.files[k] && !st.files[k].error) return st.files[k];
+    try {
+      var j = await api("/api/files", { service: it.service, id: it.id });
+      st.files[k] = { files: j.files || [] };
+    } catch (e) { st.files[k] = { error: e.message, files: [] }; }
+    return st.files[k];
+  }
+
+  $("list").addEventListener("click", async function (e) {
+    var btn = e.target.closest("[data-act]"); if (!btn) return;
+    var itemEl = btn.closest(".item"), k = itemEl.getAttribute("data-k"), it = find(k); if (!it) return;
+    var act = btn.getAttribute("data-act");
+    e.stopPropagation();
+    if (act === "toggle") {
+      st.open[k] = !st.open[k]; render();
+      if (st.open[k]) { await loadFiles(it); render(); }
+      return;
+    }
+    if (act === "del") {
+      if (!confirm("Delete “" + it.name + "” from " + (st.names[it.service] || it.service) + "?")) return;
+      btn.disabled = true;
+      try { await api("/api/delete", null, { service: it.service, id: it.id }); toast("Deleted"); await loadItems(true); }
+      catch (err) { toast(err.message); btn.disabled = false; }
+      return;
+    }
+    if (act === "m3u") {
+      location.href = BASE + "/playlist.m3u?" + new URLSearchParams({ service: it.service, id: it.id, name: it.name });
+      return;
+    }
+    if (act === "playfirst") {
+      btn.disabled = true;
+      var f = await loadFiles(it); btn.disabled = false;
+      if (f.error) { toast(f.error); return; }
+      var vids = f.files.filter(function (x) { return x.video; });
+      if (vids.length === 1) { play(it, vids[0]); return; }
+      st.open[k] = true; render();
+      toast(vids.length ? "Pick an episode or file" : "No video files in this download");
+      return;
+    }
+    var fileEl = btn.closest("[data-file]"); if (!fileEl) return;
+    var fid = fileEl.getAttribute("data-file");
+    var file = (st.files[k].files || []).filter(function (x) { return x.id === fid; })[0]; if (!file) return;
+    if (act === "play") { play(it, file); return; }
+    btn.disabled = true;
+    try {
+      var s = await stream(it, file);
+      if (act === "copy") { await copy(s.url); }
+      if (act === "dl") { window.open(s.url, "_blank", "noopener,noreferrer"); }
+    } catch (err) { toast(err.message); }
+    btn.disabled = false;
+  });
+
+  function stream(it, file) { return api("/api/stream", { service: it.service, id: it.id, file: file.id }); }
+  async function copy(t) {
+    try { await navigator.clipboard.writeText(t); toast("Link copied"); }
+    catch (e) { prompt("Copy this link:", t); }
+  }
+
+  // ---------- player ----------
+  var cur = null;
+  function openModal(id) { $(id).classList.add("on"); }
+  function closeModal(el) {
+    el.classList.remove("on");
+    if (el.id === "playerModal") { var v = $("video"); v.pause(); v.removeAttribute("src"); v.load(); cur = null; }
+  }
+  document.querySelectorAll(".modal").forEach(function (mo) {
+    mo.addEventListener("click", function (e) { if (e.target === mo || e.target.closest("[data-close]")) closeModal(mo); });
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.querySelectorAll(".modal.on").forEach(closeModal); });
+
+  var canHLS = !!document.createElement("video").canPlayType("application/vnd.apple.mpegurl");
+  function setSource(which) {
+    if (!cur) return;
+    var s = cur.s, v = $("video"), url;
+    if (which === "browser") url = httpURL(s.browser) || (canHLS && httpURL(s.hls)) || httpURL(s.url);
+    else url = httpURL(s.url);
+    cur.which = which;
+    document.querySelectorAll("#srcSeg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-src") === which)); });
+    v.src = url; v.play().catch(function () {});
+  }
+  async function play(it, file) {
+    $("pTitle").textContent = file.name;
+    $("pHint").textContent = "Getting a link…";
+    $("srcSeg").hidden = true;
+    openModal("playerModal");
+    try {
+      var s = await stream(it, file);
+      cur = { it: it, file: file, s: s, which: "", fellBack: false };
+      var hasBrowser = !!(httpURL(s.browser) || (canHLS && httpURL(s.hls)));
+      $("srcSeg").hidden = !hasBrowser;
+      $("pDl").href = httpURL(s.url) || "#";
+      $("pHint").textContent = hasBrowser ? "Browser-friendly is transcoded by " + (st.names[it.service] || "the service") + ". Original quality keeps every audio track but some MKV/HEVC files won’t play in a browser; use VLC or Infuse for those."
+        : "Playing the original file. If it doesn’t play (some MKV, HEVC or DTS files), open it in VLC or Infuse, or download the M3U.";
+      setSource(hasBrowser ? "browser" : "original");
+    } catch (e) { $("pHint").textContent = e.message; }
+  }
+  $("video").addEventListener("error", function () {
+    if (!cur) return;
+    if (cur.which === "original" && !cur.fellBack && (httpURL(cur.s.browser) || (canHLS && httpURL(cur.s.hls)))) { cur.fellBack = true; toast("Original won't play here, switching to browser-friendly"); setSource("browser"); return; }
+    $("pHint").textContent = "Your browser can't play this file. Open it in VLC or Infuse, or copy the link.";
+  });
+  $("srcSeg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setSource(b.getAttribute("data-src")); });
+  $("pCopy").onclick = function () { if (cur) copy(cur.s.url); };
+  $("pVlc").onclick = function () { if (cur) location.href = "vlc://" + cur.s.url; };
+  $("pInfuse").onclick = function () { if (cur) location.href = "infuse://x-callback-url/play?url=" + encodeURIComponent(cur.s.url); };
+
+  // ---------- add ----------
+  $("addBtn").onclick = function () {
+    var sel = $("addSvc");
+    sel.innerHTML = st.accounts.filter(function (a) { return a.can_add && !a.error; }).map(function (a) {
+      return '<option value="' + esc(a.service) + '"' + (a.service === st.service ? " selected" : "") + ">" + esc(a.name) + (a.adds_links ? " (magnets and links)" : "") + "</option>";
+    }).join("");
+    $("addSrc").value = ""; openModal("addModal"); setTimeout(function () { $("addSrc").focus(); }, 50);
+  };
+  $("addGo").onclick = async function () {
+    var b = this, src = $("addSrc").value.trim(); if (!src) return;
+    var lines = src.split(/\s*\n\s*/).filter(Boolean).slice(0, 20), ok = 0, last = "";
+    b.disabled = true; b.innerHTML = '<span class="spin"></span> Adding';
+    for (var i = 0; i < lines.length; i++) {
+      try { await api("/api/add", null, { service: $("addSvc").value, source: lines[i] }); ok++; } catch (e) { last = e.message; }
+    }
+    b.disabled = false; b.textContent = "Add";
+    if (ok) { closeModal($("addModal")); toast("Added " + ok + (ok > 1 ? " items" : "")); loadItems(true); }
+    if (last) toast(last);
+  };
+
+  // ---------- controls ----------
+  $("filter").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    st.filter = b.getAttribute("data-f"); savePrefs();
+    this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    render();
+  });
+  $("q").addEventListener("input", function () { st.q = this.value.trim().toLowerCase(); render(); });
+  $("videosOnly").addEventListener("change", function () { st.videosOnly = this.checked; savePrefs(); render(); });
+  $("refresh").onclick = function () { st.files = {}; loadItems(true); };
+
+  async function loadItems(fresh) {
+    clearTimeout(timer);
+    try {
+      var j = await api("/api/items", fresh ? { fresh: "1" } : null);
+      st.results = j.services || [];
+    } catch (e) { $("errors").innerHTML = '<div class="err">' + esc(e.message) + "</div>"; }
+    render();
+    var active = allItems().some(function (it) { return it.status === "downloading" || it.status === "queued"; });
+    timer = setTimeout(function () { if (!document.hidden) loadItems(true); else loadItems(false); }, active ? 15000 : 120000);
+  }
+
+  async function init() {
+    var p = prefs();
+    try {
+      var s = await api("/api/state");
+      st.accounts = s.accounts || []; st.canManage = !!s.can_manage; st.names = s.services || {};
+      st.videosOnly = p.videosOnly != null ? !!p.videosOnly : !!s.videos_only;
+    } catch (e) { $("list").innerHTML = '<div class="err">' + esc(e.message) + "</div>"; return; }
+    st.service = st.accounts.some(function (a) { return a.service === p.service; }) ? p.service : "";
+    st.filter = p.filter || "all";
+    document.querySelectorAll("#filter button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-f") === st.filter)); });
+    $("videosOnly").checked = st.videosOnly;
+    $("addBtn").hidden = !(st.canManage && st.accounts.some(function (a) { return a.can_add && !a.error; }));
+    if (renderAccounts()) loadItems(false);
+  }
+  init();
+})();
+</script>
+</body>
+</html>
