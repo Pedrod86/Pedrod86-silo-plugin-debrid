@@ -72,7 +72,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if p == "/" || p == "/index.html" {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.WriteHeader(http.StatusForbidden)
-			_, _ = io.WriteString(w, `<!doctype html><meta charset="utf-8"><title>Debrid</title><body style="font:16px system-ui;background:#0b0f1a;color:#dfe6f5;display:grid;place-items:center;height:100vh;margin:0"><p>Debrid is only available to Silo admins.</p>`)
+			_, _ = io.WriteString(w, `<!doctype html><meta charset="utf-8"><title>TorBox Setup</title><body style="font:16px system-ui;background:#0b0f1a;color:#dfe6f5;display:grid;place-items:center;height:100vh;margin:0"><p>TorBox Setup is only available to Silo admins.</p>`)
 			return
 		}
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "Debrid is only available to Silo admins"})

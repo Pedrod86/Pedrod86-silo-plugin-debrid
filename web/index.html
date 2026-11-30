@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>Debrid</title>
+<title>TorBox Setup</title>
 <style>
 :root{--bg:#070912;--panel:rgba(22,26,48,.72);--panel2:rgba(34,40,72,.7);--line:rgba(150,140,255,.16);--tx:#ecedf8;--mut:#9aa0c0;--acc:#7c5cff;--acc2:#a993ff;--ok:#3ddc97;--warn:#ffb547;--bad:#ff5a6e;--r:14px}
 *{box-sizing:border-box}
@@ -87,7 +87,7 @@ textarea:focus,select.inp:focus{border-color:var(--acc)}
 <body>
 <div class="wrap">
   <header>
-    <h1><span class="logo">⚡</span>Debrid</h1>
+    <h1><span class="logo">⚡</span>TorBox Setup</h1>
     <span class="spacer"></span>
     <button class="btn" id="refresh" title="Refresh">↻ Refresh</button>
     <button class="btn pri" id="addBtn" hidden>＋ Add magnet</button>
@@ -194,7 +194,7 @@ textarea:focus,select.inp:focus{border-color:var(--acc)}
     if (!st.accounts.length) {
       box.innerHTML = "";
       $("main").innerHTML = '<div class="setup"><h2>Connect your debrid accounts</h2>' +
-        '<p>Open <b>Admin → Plugins → Debrid Hub → Settings</b> and paste an API key for each service you use:</p><ul>' +
+        '<p>Open <b>Admin → Plugins → TorBox Setup → Settings</b> and paste an API key for each service you use:</p><ul>' +
         '<li><b>Real-Debrid</b>: real-debrid.com/apitoken</li><li><b>AllDebrid</b>: alldebrid.com/apikeys</li>' +
         '<li><b>TorBox</b>: torbox.app/settings → API key</li><li><b>Premiumize</b>: premiumize.me/account</li>' +
         '<li><b>Debrid-Link</b>: debrid-link.com/webapp/apikey</li><li><b>Offcloud</b>: offcloud.com/#/account</li></ul>' +

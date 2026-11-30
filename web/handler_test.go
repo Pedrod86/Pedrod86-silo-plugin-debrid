@@ -59,7 +59,7 @@ func TestPageAndAPI(t *testing.T) {
 	h, _ := newHandler("admins")
 	for _, p := range []string{"/debrid", "/debrid/", "/api/v2/plugin-content/plugins/4/debrid"} {
 		rec := do(h, "GET", p, "", admin)
-		if rec.Code != 200 || !strings.Contains(rec.Body.String(), "<title>Debrid</title>") {
+		if rec.Code != 200 || !strings.Contains(rec.Body.String(), "<title>TorBox Setup</title>") {
 			t.Errorf("%s: %d", p, rec.Code)
 		}
 	}

@@ -1,4 +1,4 @@
-# Debrid Hub for Silo
+# TorBox Setup for Silo
 
 Browse and play everything in your debrid accounts from one page inside Silo.
 
@@ -33,7 +33,7 @@ You only need keys for the services you use.
 | Debrid-Link API key | https://debrid-link.com/webapp/apikey |
 | Offcloud API key | https://offcloud.com/#/account |
 
-4. Open **Debrid** from Silo's menu.
+4. Open **TorBox Setup** from Silo's menu.
 
 Keys are stored as secret settings by Silo and each one is only sent to its own service. They never appear on the page, in playback links or in error messages. Premiumize, Offcloud and TorBox's download-link request take the key in the request URL because their APIs require it; those requests go from your Silo server straight to the service.
 
