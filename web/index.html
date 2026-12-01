@@ -357,7 +357,25 @@ textarea:focus,select.inp:focus{border-color:var(--acc)}
     document.querySelectorAll("#srcSeg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-src") === which)); });
     v.src = url; v.play().catch(function () {});
   }
+  // In the Silo+ app, videos play in its native player: hardware decoding
+  // for MKV/HEVC, every audio and subtitle track, picture-in-picture.
+  function nativePlay(it, file) {
+    var sp = window.SiloPlus;
+    if (!sp || typeof sp.play !== "function") return false;
+    var f = st.files[key(it)];
+    var vids = ((f && f.files) || []).filter(function (x) { return x.video; });
+    if (!vids.some(function (x) { return x.id === file.id; })) vids = [file];
+    var items = vids.map(function (x) {
+      return { type: "file", id: x.id, name: x.name, resolve: "api/stream?" + new URLSearchParams({ service: it.service, id: it.id, file: x.id }) };
+    });
+    var idx = 0;
+    vids.forEach(function (x, i) { if (x.id === file.id) idx = i; });
+    try { sp.play(JSON.stringify({ base: location.origin + BASE, index: idx, items: items })); return true; }
+    catch (e) { return false; }
+  }
+
   async function play(it, file) {
+    if (nativePlay(it, file)) return;
     $("pTitle").textContent = file.name;
     $("pHint").textContent = "Getting a link…";
     $("srcSeg").hidden = true;
