@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	"strings"
 	"time"
@@ -40,10 +41,17 @@ type Handler struct {
 const (
 	headerUserID   = "X-Silo-User-Id"
 	headerUserRole = "X-Silo-User-Role"
-	// Browsers can't add a custom header to a cross-site form post without
-	// a CORS preflight, so requiring it on POSTs blocks CSRF.
-	headerCSRF = "X-Debrid-Hub"
 )
+
+// jsonPost reports whether a POST carries a JSON body. A cross-site HTML
+// form can't send application/json, and a cross-site fetch that does needs a
+// CORS preflight, so requiring it blocks CSRF. (Silo's plugin proxy only
+// forwards a few standard headers, so a custom header like X-Debrid-Hub
+// never reaches the plugin and can't be used for this.)
+func jsonPost(r *http.Request) bool {
+	mt, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	return err == nil && mt == "application/json"
+}
 
 type viewer struct {
 	known bool // the host told us who this is
@@ -82,8 +90,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet, http.MethodHead:
 	case http.MethodPost:
-		if r.Header.Get(headerCSRF) != "1" {
-			writeJSON(w, http.StatusForbidden, map[string]string{"error": "missing request header"})
+		if !jsonPost(r) {
+			writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "send the request as JSON"})
 			return
 		}
 		if !v.admin {

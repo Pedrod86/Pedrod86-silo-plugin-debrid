@@ -134,6 +134,7 @@ textarea:focus,select.inp:focus{border-color:var(--acc)}
     <div class="body">
       <div class="field"><label for="addSvc">Service</label><select class="inp" id="addSvc"></select></div>
       <div class="field"><label for="addSrc">Magnet link, torrent hash or link</label><textarea id="addSrc" rows="4" placeholder="magnet:?xt=urn:btih:…"></textarea></div>
+      <div class="err" id="addErr" hidden></div>
       <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn pri" id="addGo">Add</button></div>
     </div>
   </div>
@@ -160,7 +161,7 @@ textarea:focus,select.inp:focus{border-color:var(--acc)}
   async function api(path, params, body) {
     var q = params ? "?" + new URLSearchParams(params) : "";
     var opts = { credentials: "same-origin" };
-    if (body) { opts.method = "POST"; opts.headers = { "Content-Type": "application/json", "X-Debrid-Hub": "1" }; opts.body = JSON.stringify(body); }
+    if (body) { opts.method = "POST"; opts.headers = { "Content-Type": "application/json" }; opts.body = JSON.stringify(body); }
     var r = await fetch(BASE + path + q, opts);
     var j = await r.json().catch(function () { return {}; });
     if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
@@ -407,18 +408,25 @@ textarea:focus,select.inp:focus{border-color:var(--acc)}
     sel.innerHTML = st.accounts.filter(function (a) { return a.can_add && !a.error; }).map(function (a) {
       return '<option value="' + esc(a.service) + '"' + (a.service === st.service ? " selected" : "") + ">" + esc(a.name) + (a.adds_links ? " (magnets and links)" : "") + "</option>";
     }).join("");
-    $("addSrc").value = ""; openModal("addModal"); setTimeout(function () { $("addSrc").focus(); }, 50);
+    $("addSrc").value = ""; $("addErr").hidden = true; openModal("addModal"); setTimeout(function () { $("addSrc").focus(); }, 50);
   };
   $("addGo").onclick = async function () {
-    var b = this, src = $("addSrc").value.trim(); if (!src) return;
-    var lines = src.split(/\s*\n\s*/).filter(Boolean).slice(0, 20), ok = 0, last = "";
+    var b = this, src = $("addSrc").value.trim(), errBox = $("addErr");
+    errBox.hidden = true;
+    if (!src) { errBox.textContent = "Paste a magnet link, torrent hash or link first."; errBox.hidden = false; return; }
+    // Magnets and links never hold spaces, so split on any whitespace.
+    var lines = src.split(/\s+/).filter(Boolean).slice(0, 20), ok = 0, last = "";
     b.disabled = true; b.innerHTML = '<span class="spin"></span> Adding';
     for (var i = 0; i < lines.length; i++) {
       try { await api("/api/add", null, { service: $("addSvc").value, source: lines[i] }); ok++; } catch (e) { last = e.message; }
     }
     b.disabled = false; b.textContent = "Add";
-    if (ok) { closeModal($("addModal")); toast("Added " + ok + (ok > 1 ? " items" : "")); loadItems(true); }
-    if (last) toast(last);
+    if (ok) { toast("Added " + ok + (ok > 1 ? " items" : "")); loadItems(true); }
+    if (last) {
+      // Keep the failure in the dialog so it can't be missed.
+      errBox.textContent = (ok ? "Added " + ok + ", but " + (lines.length - ok) + " failed: " : "Couldn't add: ") + last;
+      errBox.hidden = false;
+    } else closeModal($("addModal"));
   };
 
   // ---------- controls ----------

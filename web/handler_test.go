@@ -105,11 +105,12 @@ func TestAccessAndCSRF(t *testing.T) {
 	if rec := do(h, "GET", "/debrid/api/items", "", user); rec.Code != 403 {
 		t.Fatalf("non-admin api: %d", rec.Code)
 	}
-	// no CSRF header
-	if rec := do(h, "POST", "/debrid/api/delete", `{"service":"stub","id":"1"}`, admin); rec.Code != 403 || st.deleted != "" {
+	// not JSON (a cross-site form post)
+	form := map[string]string{"X-Silo-User-Id": "1", "X-Silo-User-Role": "admin", "Content-Type": "application/x-www-form-urlencoded"}
+	if rec := do(h, "POST", "/debrid/api/delete", `{"service":"stub","id":"1"}`, form); rec.Code != 415 || st.deleted != "" {
 		t.Fatalf("csrf: %d", rec.Code)
 	}
-	hdr := map[string]string{"X-Silo-User-Id": "1", "X-Silo-User-Role": "admin", "X-Debrid-Hub": "1"}
+	hdr := map[string]string{"X-Silo-User-Id": "1", "X-Silo-User-Role": "admin", "Content-Type": "application/json; charset=utf-8"}
 	if rec := do(h, "POST", "/debrid/api/delete", `{"service":"stub","id":"1"}`, hdr); rec.Code != 200 || st.deleted != "1" {
 		t.Fatalf("delete: %d %s", rec.Code, rec.Body.String())
 	}
@@ -121,7 +122,7 @@ func TestAccessAndCSRF(t *testing.T) {
 	if rec := do(h2, "GET", "/debrid/api/items", "", user); rec.Code != 200 {
 		t.Fatalf("everyone browse: %d", rec.Code)
 	}
-	uhdr := map[string]string{"X-Silo-User-Id": "2", "X-Silo-User-Role": "user", "X-Debrid-Hub": "1"}
+	uhdr := map[string]string{"X-Silo-User-Id": "2", "X-Silo-User-Role": "user", "Content-Type": "application/json; charset=utf-8"}
 	if rec := do(h2, "POST", "/debrid/api/delete", `{"service":"stub","id":"1"}`, uhdr); rec.Code != 403 || st2.deleted != "" {
 		t.Fatalf("user delete should be refused: %d", rec.Code)
 	}

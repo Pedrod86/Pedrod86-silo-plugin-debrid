@@ -69,8 +69,8 @@ Every route requires a signed-in Silo user and lives under `/api/v2/plugin-conte
 | `GET /api/files?service=&id=` | Files in one download, videos first, episodes in order |
 | `GET /api/stream?service=&id=&file=` | `url` (original), plus `browser` and `hls` when the service transcodes |
 | `GET /playlist.m3u?service=&id=[&file=]` | M3U of a download's videos (up to 60) |
-| `POST /api/add` `{service, source}` | Adds a magnet, hash or link (admins, needs the `X-Debrid-Hub: 1` header) |
-| `POST /api/delete` `{service, id}` | Deletes a download (admins, needs the `X-Debrid-Hub: 1` header) |
+| `POST /api/add` `{service, source}` | Adds a magnet, hash or link (admins, JSON body) |
+| `POST /api/delete` `{service, id}` | Deletes a download (admins, JSON body) |
 
 Lists are cached for 20 seconds, file lists for 2 minutes and links for 30 minutes, so refreshing the page doesn't hit the services' rate limits.
 
