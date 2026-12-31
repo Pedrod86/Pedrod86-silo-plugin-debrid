@@ -8,7 +8,7 @@
     "summary": "Browse and play your Real-Debrid, AllDebrid, TorBox, Premiumize, Debrid-Link and Offcloud downloads inside Silo.",
     "description_markdown": "One page in Silo for every debrid account you have.\n\n- **Browse** torrents, Usenet jobs, web downloads and cloud files from all your accounts together, with search and status filters.\n- **Play** videos straight from the service in Silo's browser player. Real-Debrid and Premiumize also give a browser-friendly transcoded version for MKV/HEVC files.\n- **Open in VLC or Infuse**, copy the link, download, or grab an **M3U playlist** of a whole season for Kodi, VLC or mpv.\n- **Add** magnets, hashes or links and **delete** downloads (admins only).\n\nSupported: Real-Debrid, AllDebrid, TorBox (torrents, Usenet and web downloads), Premiumize, Debrid-Link and Offcloud. You only need keys for the services you use.",
     "setup_markdown": "1. Install the plugin and open its **Settings**.\n2. Paste the API key for each service you use:\n   - Real-Debrid: real-debrid.com/apitoken\n   - AllDebrid: alldebrid.com/apikeys\n   - TorBox: torbox.app/settings (API key)\n   - Premiumize: premiumize.me/account (API key)\n   - Debrid-Link: debrid-link.com/webapp/apikey\n   - Offcloud: offcloud.com/#/account (API key)\n3. Choose who can use the page (**Admins only** by default).\n4. Open **TorBox Setup** from the menu.",
-    "publisher_name": "Peter",
+    "publisher_name": "Pedrod86",
     "license_spdx": "MIT"
   },
   "supported_platforms": [

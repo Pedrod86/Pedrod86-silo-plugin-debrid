@@ -358,7 +358,7 @@ textarea:focus,select.inp:focus{border-color:var(--acc)}
     document.querySelectorAll("#srcSeg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-src") === which)); });
     v.src = url; v.play().catch(function () {});
   }
-  // In the Silo+ app, videos play in its native player: hardware decoding
+  // In the Omniplay app, videos play in its native player: hardware decoding
   // for MKV/HEVC, every audio and subtitle track, picture-in-picture.
   function nativePlay(it, file) {
     var sp = window.SiloPlus;
